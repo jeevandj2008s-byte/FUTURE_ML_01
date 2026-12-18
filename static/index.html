@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FutureML • Demand Forecasting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#fff;--text:#0a0a0a;--muted:#6b6b6b;--button-bg:#0a0a0a;--button-text:#fff;--border-soft:rgba(0,0,0,.08);--green:#17c964}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+html,body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;letter-spacing:-.04em;overflow-x:hidden}
+button{font:inherit;letter-spacing:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.serif{font-family:'Source Serif 4',Georgia,serif;font-style:italic;font-weight:600;letter-spacing:-.08em}
+
+/* Nav & Drawer */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:19px 36px;max-width:1200px;margin:0 auto}
+.logo{font-family:'Source Serif 4',serif;font-size:30px;font-weight:600;font-style:italic;letter-spacing:-.08em;background:rgba(255,255,255,.78);backdrop-filter:blur(8px);padding:4px 12px;border-radius:999px}
+.logo sup{font-family:Inter;font-style:normal;font-size:13px;font-weight:600;letter-spacing:0;vertical-align:baseline;position:relative;top:-.3em}
+.menu{display:flex;align-items:center;gap:6px;background:var(--button-bg);color:#fff;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:500;position:relative;z-index:201}
+.menu svg{width:16px;height:16px;transition:transform .3s}
+.drawer-open .menu svg{transform:rotate(180deg)}
+.drawer{position:fixed;inset:0;background:#fff;z-index:200;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;opacity:0;pointer-events:none;transition:opacity .4s}
+.drawer-open .drawer{opacity:1;pointer-events:auto}
+.drawer a{font-size:38px;font-weight:500;letter-spacing:-.04em;color:var(--text);text-decoration:none;line-height:1.25;transition:opacity .15s}
+.drawer a:hover{opacity:.55}
+.drawer small{position:absolute;bottom:28px;color:var(--muted);font-size:13px;letter-spacing:0}
+
+/* Editorial Hero */
+.hero{position:relative;min-height:760px;padding:150px 36px 110px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;background:#fff}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 35%, rgba(56,189,248,.10), rgba(168,85,247,.06) 40%, #fff 75%)}
+.hero>*{position:relative;z-index:2}
+.lines{position:absolute!important;inset:0;z-index:1!important;pointer-events:none}
+.lines i{position:absolute;top:0;bottom:0;border:2px solid #f1f0ee;opacity:0;animation:line-pulse 5s ease-in-out infinite}
+.lines.l i{left:0;border-left:0;border-radius:0 80% 80% 0;transform-origin:left center}
+.lines.r i{right:0;border-right:0;border-radius:80% 0 0 80%;transform-origin:right center}
+.lines.t{display:none}
+@keyframes line-pulse{0%{opacity:0;transform:scale(1)}15%{opacity:.9}70%{opacity:.4}100%{opacity:0;transform:scale(.85)}}
+@keyframes marquee-left{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.mask{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 12%,#000 88%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 12%,#000 88%,transparent 100%)}
+.track{display:flex;width:max-content;animation:marquee-left 30s linear infinite}
+.ticker{max-width:520px;width:100%;height:36px;margin-bottom:30px}
+.ticker .track{align-items:center;height:36px}
+.ticker span{font-size:13px;font-weight:500;color:var(--muted);padding:6px 14px;border-radius:999px;background:#f7f7f7;margin-right:14px;white-space:nowrap;letter-spacing:-.02em}
+h1{max-width:660px;font-size:78px;line-height:1.03;letter-spacing:-.065em;font-weight:600}
+h1 sup{font-family:Inter;font-size:22px;font-weight:600;font-style:normal;vertical-align:super;letter-spacing:0;line-height:0}
+.sub{max-width:500px;font-size:17px;line-height:1.45;font-weight:400;color:var(--muted);margin-top:24px;letter-spacing:-.02em}
+.cta{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:32px;flex-wrap:wrap}
+.primary{height:54px;padding:0 28px;border-radius:999px;background:var(--button-bg);color:#fff;font-size:15px;font-weight:600;display:inline-flex;align-items:center;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,0,0,.14)}
+.secondary-pill{height:54px;padding:0 26px;border-radius:999px;background:#fff;color:#0a0a0a;border:1px solid #d4d4d8;font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:border-color .2s,transform .2s}
+.secondary-pill:hover{border-color:#0a0a0a;transform:translateY(-1px)}
+.blur{position:absolute!important;left:0;right:0;bottom:0;height:140px;background:linear-gradient(to bottom,transparent,rgba(255,255,255,.5) 45%,#fff);z-index:3!important;pointer-events:none}
+
+/* Trusted Strip */
+.trusted{display:flex;align-items:center;gap:40px;padding:24px 36px 40px;max-width:1200px;margin:0 auto}
+.trusted p{max-width:180px;flex:none;font-size:14px;font-weight:500;color:var(--muted);line-height:1.25;letter-spacing:-.02em}
+.trusted .mask{flex:1;min-width:0}
+.trusted .track span{font-size:15px;font-weight:600;color:#0a0a0a;margin-right:46px;white-space:nowrap;letter-spacing:-.02em}
+
+/* Matte-Black Interactive Forecast Workspace */
+.workspace-wrap{background:#09090b;color:#fafafa;padding:64px 28px 80px;letter-spacing:-.01em}
+.workspace{max-width:1220px;margin:0 auto}
+.ws-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}
+.ws-top h2{font-size:32px;font-weight:600;letter-spacing:-.03em}
+.ws-sub{color:#71717a;font-size:14px;margin-top:4px}
+.ws-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ws-controls select,.ws-btn{background:#111114;color:#e4e4e7;border:1px solid #27272a;padding:9px 14px;border-radius:10px;font-size:13px;cursor:pointer;outline:none}
+.ws-controls select:hover,.ws-btn:hover{border-color:#3f3f46}
+.ws-upload{border-color:#38bdf8;color:#38bdf8;font-weight:500}
+.ws-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:20px}
+.ws-card{background:#111114;border:1px solid #1e1e24;border-radius:14px;padding:18px 20px}
+.ws-label{font-size:11px;color:#71717a;text-transform:uppercase;letter-spacing:.07em}
+.ws-val{font-size:26px;font-weight:600;margin-top:8px;letter-spacing:-.02em}
+.ws-note{font-size:12px;color:#a3e635;margin-top:6px}
+.ws-chart-card{background:#111114;border:1px solid #1e1e24;border-radius:16px;padding:22px 24px;margin-bottom:20px}
+.ws-chart-wrap{height:430px;position:relative;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #1c1c21}
+th{color:#71717a;font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+td{color:#d4d4d8}
+.best td{color:#a3e635;font-weight:600}
+
+@media(max-width:809px){
+  .hero{min-height:680px;padding:120px 24px 80px}
+  h1{font-size:48px}
+  .lines.l,.lines.r{display:none}
+  .lines.t{display:block}
+  .lines.t i{top:0;left:0;right:0;bottom:auto;border:0;border-bottom:2px solid #f1f0ee;border-radius:0 0 80% 80%;transform-origin:center top}
+  .trusted{flex-direction:column;align-items:flex-start;gap:16px;padding:24px}
+  .drawer a{font-size:32px}
+  .nav{padding:18px 20px}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="logo">FutureML<sup>®</sup></div>
+  <button class="menu" id="menu" aria-expanded="false">Menu <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></button>
+</header>
+
+<nav class="drawer" id="drawer">
+  <a href="#dashboard">Forecast Workspace</a>
+  <a href="#dashboard" id="menu-units">Unit Demand View</a>
+  <a href="#dashboard" id="menu-sales">Revenue ($) View</a>
+  <a href="#" id="drawer-upload">Upload Companies CSV</a>
+  <a href="#" id="menu-export">Download Forecast CSV</a>
+  <a href="#benchmarks">Model Benchmarks</a>
+  <a href="https://github.com/jeevandj2008s-byte/FUTURE_ML_01" target="_blank">GitHub Repo</a>
+  <small>Future Interns ML Fellowship • Task 1 by Jeevan DJ</small>
+</nav>
+
+<section class="hero">
+  <div class="lines l" id="ll"></div><div class="lines r" id="lr"></div><div class="lines t" id="lt"></div>
+  <div class="ticker mask"><div class="track" id="tick"></div></div>
+  <h1>Forecasting <span class="serif">demand</span><sup>®</sup> on time.</h1>
+  <p class="sub">Weekly sales and unit demand forecasting built on 4 years of retail orders, lag features, and chronological validation.</p>
+  <div class="cta">
+    <a class="primary" href="#dashboard">Open Forecaster</a>
+    <label class="secondary-pill" id="upload-pill">
+      <span id="hero-status">Upload Companies CSV</span>
+      <input type="file" id="csvFile" accept=".csv" hidden />
+    </label>
+  </div>
+  <div class="blur"></div>
+</section>
+
+<section class="trusted">
+  <p>Powered by production ML & Python stack</p>
+  <div class="mask"><div class="track" id="logos"></div></div>
+</section>
+
+<section class="workspace-wrap" id="dashboard">
+  <div class="workspace">
+    <div class="ws-top">
+      <div>
+        <h2>Forecast Workspace</h2>
+        <div class="ws-sub" id="ws-subtitle">Sample Superstore (2014–2017) • Interactive Multi-Model Pipeline</div>
+      </div>
+      <div class="ws-controls">
+        <button class="ws-btn" id="resetBtn" style="display:none;">↺ Reset Dataset</button>
+        <select id="category">
+          <option value="All">All Categories</option>
+          <option value="Office Supplies">Office Supplies</option>
+          <option value="Furniture">Furniture</option>
+          <option value="Technology">Technology</option>
+        </select>
+        <select id="target">
+          <option value="Quantity">Unit Demand (Units)</option>
+          <option value="Sales">Revenue (Sales $)</option>
+        </select>
+        <select id="horizon">
+          <option value="8">8 Weeks</option>
+          <option value="12" selected>12 Weeks</option>
+          <option value="16">16 Weeks</option>
+          <option value="24">24 Weeks</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="ws-kpis">
+      <div class="ws-card">
+        <div class="ws-label">Orders Analyzed</div>
+        <div class="ws-val" id="kpi-orders">-</div>
+        <div class="ws-note" id="kpi-seg">All Categories</div>
+      </div>
+      <div class="ws-card">
+        <div class="ws-label">Winning Model</div>
+        <div class="ws-val" id="kpi-model" style="font-size:21px;">-</div>
+        <div class="ws-note">Lowest Test RMSE</div>
+      </div>
+      <div class="ws-card">
+        <div class="ws-label">Test R² Score</div>
+        <div class="ws-val" id="kpi-r2">-</div>
+        <div class="ws-note">Chronological 80/20 Split</div>
+      </div>
+      <div class="ws-card">
+        <div class="ws-label" id="kpi-fc-label">Next 12-Wk Forecast</div>
+        <div class="ws-val" id="kpi-fc">-</div>
+        <div class="ws-note">Recursive Horizon</div>
+      </div>
+    </div>
+
+    <div class="ws-chart-card">
+      <div class="ws-label">Actual Weekly Demand, 4-Week Rolling Trend & Forward Forecast</div>
+      <div class="ws-chart-wrap">
+        <canvas id="forecastChart"></canvas>
+      </div>
+    </div>
+
+    <div class="ws-card" id="benchmarks">
+      <div class="ws-label">Model Benchmark (Out-of-Time Test Set)</div>
+      <table>
+        <thead><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>MAPE %</th><th>R²</th></tr></thead>
+        <tbody id="metrics-body"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var b=document.body;
+  document.getElementById('menu').onclick=function(){b.classList.toggle('drawer-open');this.setAttribute('aria-expanded',b.classList.contains('drawer-open'))};
+  document.querySelectorAll('.drawer a').forEach(function(a){
+    a.onclick=function(){b.classList.remove('drawer-open')};
+  });
+  document.getElementById('drawer-upload').onclick=function(e){
+    e.preventDefault();b.classList.remove('drawer-open');document.getElementById('csvFile').click();
+  };
+  function lines(id,horiz){var h='';for(var i=0;i<18;i++){var s=horiz?'height:'+(60+i*12)+'px':'width:'+(60+i*12)+'px';h+='<i style="'+s+';animation-delay:'+(i*.25)+'s"></i>'}document.getElementById(id).innerHTML=h}
+  lines('ll');lines('lr');lines('lt',true);
+  var items=['Sales Forecasting','Time-Series ML','Lag Features','Ridge Regression','Unit Demand'];
+  var t='';for(var k=0;k<4;k++)items.forEach(function(x){t+='<span>'+x+'</span>'});
+  document.getElementById('tick').innerHTML=t;
+  var logos=[['Python','Inter',700],['Scikit-learn','Inter',700],['FastAPI','Inter',700],['Pandas','Georgia,serif',600],['Chart.js','Inter',600],['NumPy','Inter',700],['Jupyter','Source Serif 4,serif',600]];
+  var l='';for(var j=0;j<4;j++)logos.forEach(function(x){l+='<span style="font-family:'+x[1]+';font-weight:'+x[2]+'">'+x[0]+'</span>'});
+  document.getElementById('logos').innerHTML=l;
+})();
+
+let chart;
+let uploadedCsvText = null;
+let lastForecastData = null;
+
+function renderDashboard(data, target, horizon) {
+  lastForecastData = { data, target, horizon };
+  const best = data.metrics.find(m => m.Model === data.best_model);
+  const totalFc = data.forecast.values.reduce((a, b) => a + b, 0);
+  const isSales = target === "Sales";
+
+  document.getElementById("kpi-orders").textContent = data.orders.toLocaleString();
+  document.getElementById("kpi-seg").textContent = uploadedCsvText ? "Custom CSV" : document.getElementById("category").value;
+  document.getElementById("kpi-model").textContent = data.best_model;
+  document.getElementById("kpi-r2").textContent = best.R2.toFixed(3);
+  document.getElementById("kpi-fc-label").textContent = `Next ${horizon}-Wk Forecast`;
+  document.getElementById("kpi-fc").textContent = isSales
+    ? `$${Math.round(totalFc).toLocaleString()}`
+    : `${Math.round(totalFc).toLocaleString()} units`;
+
+  document.getElementById("metrics-body").innerHTML = data.metrics.map(m => `
+    <tr class="${m.Model === data.best_model ? "best" : ""}">
+      <td>${m.Model}</td><td>${m.MAE}</td><td>${m.RMSE}</td><td>${m["MAPE_%"]}%</td><td>${m.R2}</td>
+    </tr>`).join("");
+
+  const labels = [...data.history.weeks, ...data.forecast.weeks];
+  const padFc = Array(data.forecast.values.length).fill(null);
+  const histData = [...data.history.values, ...padFc];
+  const rollData = [...data.history.rolling, ...padFc];
+  const fcData = [...Array(data.history.values.length - 1).fill(null), data.history.values.at(-1), ...data.forecast.values];
+
+  // Detect top weekly spikes (anomalies > mean + 1.2 * std) for Highcharts-style plotBands
+  const meanVal = data.history.values.reduce((a, b) => a + b, 0) / data.history.values.length;
+  const stdVal = Math.sqrt(data.history.values.reduce((a, b) => a + (b - meanVal) ** 2, 0) / data.history.values.length);
+  const anomalyIndices = data.history.values
+    .map((v, i) => (v > meanVal + 1.2 * stdVal ? i : -1))
+    .filter(i => i !== -1);
+  const splitIdx = data.history.values.length - 1;
+
+  const plotBandsPlugin = {
+    id: "plotBandsPlugin",
+    beforeDatasetsDraw(chartObj) {
+      const { ctx: c, chartArea, scales: { x } } = chartObj;
+      if (!chartArea) return;
+      c.save();
+      // Shaded Forecast Zone
+      const splitX = x.getPixelForValue(splitIdx);
+      c.fillStyle = "rgba(163, 230, 53, 0.07)";
+      c.fillRect(splitX, chartArea.top, chartArea.right - splitX, chartArea.bottom - chartArea.top);
+      // Anomaly / Spike Bands (matching Highcharts plotBands)
+      anomalyIndices.forEach(idx => {
+        const px = x.getPixelForValue(idx);
+        c.fillStyle = "rgba(230, 126, 34, 0.11)";
+        c.fillRect(px - 10, chartArea.top, 20, chartArea.bottom - chartArea.top);
+      });
+      c.restore();
+    },
+    afterDatasetsDraw(chartObj) {
+      const active = chartObj.tooltip?.getActiveElements?.() || [];
+      if (!active.length) return;
+      const { ctx: c, chartArea } = chartObj;
+      const px = active[0].element.x;
+      c.save();
+      c.beginPath();
+      c.moveTo(px, chartArea.top);
+      c.lineTo(px, chartArea.bottom);
+      c.lineWidth = 1;
+      c.strokeStyle = "rgba(148, 163, 184, 0.45)";
+      c.setLineDash([4, 4]);
+      c.stroke();
+      c.restore();
+    }
+  };
+
+  if (chart) chart.destroy();
+  const ctx = document.getElementById("forecastChart").getContext("2d");
+
+  const rainbowLine = ctx.createLinearGradient(0, 0, 850, 0);
+  rainbowLine.addColorStop(0, "#38bdf8");
+  rainbowLine.addColorStop(0.5, "#a855f7");
+  rainbowLine.addColorStop(1, "#ec4899");
+
+  const rainbowFill = ctx.createLinearGradient(0, 0, 0, 400);
+  rainbowFill.addColorStop(0, "rgba(168, 85, 247, 0.24)");
+  rainbowFill.addColorStop(0.6, "rgba(56, 189, 248, 0.06)");
+  rainbowFill.addColorStop(1, "rgba(9, 9, 11, 0)");
+
+  const fcLine = ctx.createLinearGradient(650, 0, 1150, 0);
+  fcLine.addColorStop(0, "#a3e635");
+  fcLine.addColorStop(1, "#f59e0b");
+
+  const fcFill = ctx.createLinearGradient(0, 0, 0, 400);
+  fcFill.addColorStop(0, "rgba(163, 230, 53, 0.22)");
+  fcFill.addColorStop(1, "rgba(9, 9, 11, 0)");
+
+  chart = new Chart(ctx, {
+    type: "line",
+    plugins: [plotBandsPlugin],
+    data: {
+      labels,
+      datasets: [
+        { label: "Actual Weekly", data: histData, borderColor: rainbowLine, backgroundColor: rainbowFill, borderWidth: 2.8, fill: true, tension: 0.42, pointRadius: 3, pointHoverRadius: 6, pointBackgroundColor: "#38bdf8" },
+        { label: "4-Week Trend", data: rollData, borderColor: "#f43f5e", borderWidth: 2, fill: false, tension: 0.45, pointRadius: 0, pointHoverRadius: 5 },
+        { label: `Forecast (${horizon} Wks)`, data: fcData, borderColor: fcLine, backgroundColor: fcFill, borderWidth: 3, borderDash: [6, 5], fill: true, tension: 0.42, pointRadius: 4, pointHoverRadius: 7, pointBackgroundColor: "#f59e0b" }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { labels: { color: "#a1a1aa", font: { size: 12 }, usePointStyle: true, padding: 18 } },
+        tooltip: { backgroundColor: "#18181b", borderColor: "#27272a", borderWidth: 1, titleColor: "#fafafa", bodyColor: "#d4d4d8" }
+      },
+      scales: {
+        x: { ticks: { color: "#71717a", maxTicksLimit: 11 }, grid: { color: "#18181b" } },
+        y: { ticks: { color: "#71717a" }, grid: { color: "#18181b" } }
+      }
+    }
+  });
+}
+
+async function loadForecast() {
+  const cat = document.getElementById("category").value;
+  const target = document.getElementById("target").value;
+  const horizon = Number(document.getElementById("horizon").value);
+
+  let res;
+  if (uploadedCsvText) {
+    res = await fetch("/api/forecast/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ csv_text: uploadedCsvText, target_col: target, horizon })
+    });
+  } else {
+    res = await fetch(`/api/forecast?category=${encodeURIComponent(cat)}&target=${target}&horizon=${horizon}`);
+  }
+
+  const data = await res.json();
+  if (!res.ok) { alert(data.detail || "Could not process CSV."); return; }
+  renderDashboard(data, data.target_used || target, horizon);
+}
+
+document.getElementById("csvFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  uploadedCsvText = await file.text();
+  document.getElementById("hero-status").textContent = file.name;
+  document.getElementById("ws-subtitle").textContent = `Custom Dataset: ${file.name} • Live ML Pipeline`;
+  document.getElementById("category").style.display = "none";
+  document.getElementById("resetBtn").style.display = "inline-block";
+  document.getElementById("dashboard").scrollIntoView({ behavior: "smooth" });
+  loadForecast();
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  uploadedCsvText = null;
+  document.getElementById("csvFile").value = "";
+  document.getElementById("hero-status").textContent = "Upload Companies CSV";
+  document.getElementById("ws-subtitle").textContent = "Sample Superstore (2014–2017) • Interactive Multi-Model Pipeline";
+  document.getElementById("category").style.display = "inline-block";
+  document.getElementById("resetBtn").style.display = "none";
+  loadForecast();
+});
+
+document.getElementById("menu-units").addEventListener("click", () => {
+  document.getElementById("target").value = "Quantity";
+  loadForecast();
+});
+
+document.getElementById("menu-sales").addEventListener("click", () => {
+  document.getElementById("target").value = "Sales";
+  loadForecast();
+});
+
+document.getElementById("menu-export").addEventListener("click", (e) => {
+  e.preventDefault();
+  if (!lastForecastData) return;
+  const { data, target, horizon } = lastForecastData;
+  const rows = ["Week,Forecast_" + target];
+  data.forecast.weeks.forEach((w, i) => rows.push(`${w},${data.forecast.values[i]}`));
+  const blob = new Blob([rows.join("\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `future_${horizon}w_${target.toLowerCase()}_forecast.csv`;
+  a.click();
+});
+
+["category", "target", "horizon"].forEach(id => document.getElementById(id).addEventListener("change", loadForecast));
+loadForecast();
+</script>
+</body>
+</html>

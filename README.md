@@ -14,7 +14,7 @@ FUTURE_ML_01/
 ├── data/
 │   └── Sample_Superstore.csv
 ├── notebooks/
-│   └── sales_forecasting.ipynb
+│   └── my_superstore_ml.ipynb
 ├── outputs/
 │   ├── 01_sales_overview_and_seasonality.png
 │   ├── 02_actual_vs_predicted_sales.png
@@ -25,6 +25,9 @@ FUTURE_ML_01/
 │   └── future_12_week_forecast.csv
 ├── src/
 │   └── forecast_pipeline.py
+├── static/
+│   └── index.html
+├── api.py
 ├── requirements.txt
 └── README.md
 ```
@@ -85,3 +88,9 @@ FUTURE_ML_01/
 pip install -r requirements.txt
 python src/forecast_pipeline.py
 ```
+
+### Launch the Interactive Web App (FastAPI + Chart.js)
+```bash
+python -m uvicorn api:app --reload
+```
+Then open `http://127.0.0.1:8000` in your browser to explore forecasts by category, switch between Unit Demand and Revenue, upload your own company CSV, or export the forecast CSV.
